@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>body{margin:0;background:#000}</style>
+<script src="node_modules/p5/lib/p5.min.js"></script>
+<script src="node_modules/p5.brush/dist/p5.brush.js"></script>
+</head><body><script>
+// Кемелевич — акварель и тушь (p5.brush, MIT)
+function setup(){
+  createCanvas(1080,1920,WEBGL); pixelDensity(1); randomSeed(7); noiseSeed(7);
+  background('#f3ead8');
+  brush.scaleBrushes(2.2);
+  // небо: тёплый закат
+  brush.noStroke();
+  brush.fill('#f1c79a',60); brush.rect(-540,-960,1080,900);
+  brush.fill('#e9a77c',45); brush.rect(-540,-560,1080,420);
+  // солнце
+  brush.fill('#b8323a',90); brush.circle(250,-330,130);
+  // горы слоями
+  const ridge=(y,amp,col,op)=>{brush.fill(col,op);brush.beginShape();brush.vertex(-560,960);
+    for(let x=-560;x<=560;x+=40)brush.vertex(x,y+sin(x*0.006+y)*amp+noise(x*0.01,y)*amp);brush.vertex(560,960);brush.endShape(CLOSE);};
+  ridge(-170,60,'#7c8fa8',70); ridge(-40,70,'#4f6684',80); ridge(120,50,'#2f4560',85);
+  // земля: плотная основа + акварель сверху
+  noStroke(); fill('#dcc6a2'); beginShape(); vertex(-540,380); for(let x=-540;x<=540;x+=60)vertex(x,370+sin(x*.01)*14); vertex(540,960); vertex(-540,960); endShape(CLOSE);
+  brush.noStroke(); brush.fill('#c9a97c',50); brush.rect(-540,560,1080,400);
+  // птицы
+  brush.set('pen','#1d2433',1.2);
+  [[-300,-520],[-220,-580],[-140,-500],[60,-610]].forEach(([x,y])=>{brush.line(x-30,y-10,x,y+6);brush.line(x,y+6,x+30,y-12);});
+  // --- Кемелевич ---
+  const X=-60,Y=210,S=1.6;
+  const P=(x,y)=>[X+x*S,Y+y*S];
+  // плотная белая подложка персонажа (native p5), чтобы акварель не просвечивала
+  const solid=(pts,col)=>{noStroke();fill(col);beginShape();pts.forEach(q=>vertex(q[0],q[1]));endShape(CLOSE);};
+  const thobe=[P(-62,20),P(-84,285),P(84,285),P(62,20),P(0,8)], sl=[P(-58,30),P(-96,95),P(-84,168),P(-64,168),P(-70,95),P(-44,48)], sr=[P(58,30),P(96,95),P(84,168),P(64,168),P(70,95),P(44,48)];
+  const gh=[P(-50,-70),P(-44,-122),P(0,-134),P(44,-122),P(50,-70),P(66,40),P(44,30),P(38,-62),P(0,-100),P(-38,-62),P(-44,30),P(-66,40)];
+  noStroke(); fill('rgba(40,30,20,0.18)'); ellipse(X,Y+300*S,220*S,30*S);
+  [thobe,sl,sr].forEach(q=>solid(q,'#fbfaf5')); fill('#c98f63'); circle(...P(0,-58),80*S); solid(gh,'#fffdf8');
+  // тоб
+  brush.set('pen','#1b1b1b',1.6); brush.fill('#d9dde6',22); brush.fillBleed(0.05);
+  brush.polygon([P(-62,20),P(-84,285),P(84,285),P(62,20),P(0,8)]);
+  // рукава
+  brush.polygon([P(-58,30),P(-96,95),P(-84,168),P(-64,168),P(-70,95),P(-44,48)]);
+  brush.polygon([P(58,30),P(96,95),P(84,168),P(64,168),P(70,95),P(44,48)]);
+  // лицо
+  brush.fill('#b97a50',35); brush.circle(...P(0,-58),40*S);
+  // платок (гутра)
+  brush.fill('#e2e4ea',20);
+  brush.polygon([P(-50,-70),P(-44,-122),P(0,-134),P(44,-122),P(50,-70),P(66,40),P(44,30),P(38,-62),P(0,-100),P(-38,-62),P(-44,30),P(-66,40)]);
+  // обруч (агаль)
+  brush.noFill(); brush.set('marker','#121212',2.2);
+  brush.line(...P(-46,-106),...P(46,-106)); brush.line(...P(-46,-97),...P(46,-97));
+  // глаза, брови, улыбка
+  brush.set('pen','#1b1b1b',1.3);
+  brush.circle(...P(-15,-60),3*S); brush.circle(...P(15,-60),3*S);
+  brush.line(...P(-24,-76),...P(-7,-78)); brush.line(...P(7,-78),...P(24,-76));
+  brush.arc(...P(0,-44),12*S,0.3,PI-0.3);
+  // планка тоба
+  brush.set('HB','#8a8a8a',1); brush.line(...P(0,30),...P(0,110));
+  // руки, сандалии
+  brush.fill('#c98f63',90); brush.circle(...P(-74,174),10*S); brush.circle(...P(74,174),10*S);
+  brush.fill('#6b4a2f',90); brush.circle(...P(-30,292),12*S); brush.circle(...P(30,292),12*S);
+  // крупные черты лица поверх (native p5)
+  fill('#1b1b1b'); circle(...P(-15,-60),9*S); circle(...P(15,-60),9*S); fill('#fff'); circle(...P(-13,-62),3*S); circle(...P(17,-62),3*S);
+  noFill(); stroke('#2a1a10'); strokeWeight(5); arc(...P(0,-46),26*S,18*S,0.25,PI-0.25); line(...P(-24,-76),...P(-8,-79)); line(...P(8,-79),...P(24,-76)); noStroke();
+  fill('rgba(214,120,110,0.35)'); circle(...P(-26,-46),12*S); circle(...P(26,-46),12*S);
+  // подпись
+  noLoop(); window.READY=true;
+}
+</script></body></html>
