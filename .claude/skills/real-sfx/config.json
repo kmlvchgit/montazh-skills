@@ -3,6 +3,11 @@
     {
       "name": "earshot",
       "path": "/home/user/montazh-skills/work/sfx-library/earshot",
+      "tier": "extra"
+    },
+    {
+      "name": "openverse",
+      "path": "/home/user/montazh-skills/work/sfx-library/openverse",
       "tier": "main"
     }
   ],
