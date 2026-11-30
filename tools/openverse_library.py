@@ -13,7 +13,7 @@ CATS = {  # категория: (запрос, макс. длительност�
 }
 UA = {'User-Agent': 'montazh-tools/1.0'}
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r: return r.read()
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r: return r.read(8_000_000)
 credits = []
 for cat, (q, maxms) in CATS.items():
     d = os.path.join(out, cat); os.makedirs(d, exist_ok=True); n = len(os.listdir(d))
@@ -22,7 +22,7 @@ for cat, (q, maxms) in CATS.items():
     for attempt in range(4):
         try: res = json.loads(get(url))['results']; break
         except urllib.error.HTTPError as e:
-            if e.code == 429: time.sleep(int(e.headers.get('Retry-After') or 30)); continue
+            if e.code == 429: time.sleep(min(60, int(e.headers.get('Retry-After') or 30))); continue
             print('search fail', cat, e); break
         except Exception as e: print('search fail', cat, e); break
     if res is None: continue
